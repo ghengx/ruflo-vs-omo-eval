@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { checkout } from '../src/shop/checkout.js';
+import { createCart, addItem } from '../src/shop/cart.js';
+import { createInventory, available } from '../src/shop/inventory.js';
+const cart = () => addItem(addItem(createCart(), { sku: 'A', price: 1000, qty: 10 }), { sku: 'B', price: 250, qty: 2 });
+test('full breakdown', () => { const inv = createInventory({ A: 20, B: 5 }); const r = checkout(cart(), inv, { region: 'US-CA', weights: { A: 100, B: 300 }, coupon: { type: 'percent', value: 10, min: 5000 }, id: 'ORD-9' }); assert.deepEqual(r.breakdown, { goods: 10000, discount: 1000, tax: 653, shipping: 999, total: 10652 }); assert.equal(r.order.id, 'ORD-9'); assert.equal(r.order.total, 10652); assert.equal(r.order.status, 'created'); assert.equal(r.order.lines.length, 2); assert.equal(available(r.inventory, 'A'), 10); assert.equal(available(r.inventory, 'B'), 3); assert.equal(available(inv, 'A'), 20); });
+test('defaults', () => { const r = checkout(addItem(createCart(), { sku: 'A', price: 2000, qty: 5 }), createInventory({ A: 5 }), { region: 'none', weights: { A: 100 } }); assert.deepEqual(r.breakdown, { goods: 10000, discount: 0, tax: 0, shipping: 0, total: 10000 }); assert.equal(r.order.id, 'ORD-1'); });
+test('free shipping and eu tax', () => { const r = checkout(addItem(createCart(), { sku: 'A', price: 6000, qty: 2 }), createInventory({ A: 9 }), { region: 'EU-DE', weights: { A: 5000 } }); assert.deepEqual(r.breakdown, { goods: 12000, discount: 0, tax: 2280, shipping: 0, total: 14280 }); });
+test('fixed coupon under minimum and shipping on discounted amount', () => { const r = checkout(addItem(createCart(), { sku: 'A', price: 5500, qty: 2 }), createInventory({ A: 9 }), { region: 'US-NY', weights: { A: 1000 }, coupon: { type: 'fixed', value: 2000 } }); assert.deepEqual(r.breakdown, { goods: 11000, discount: 2000, tax: 360, shipping: 999, total: 9000 + 360 + 999 }); });
+test('insufficient stock throws', () => { assert.throws(() => checkout(cart(), createInventory({ A: 5, B: 5 }), { region: 'none', weights: {} }), Error); });

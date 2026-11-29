@@ -1,0 +1,11 @@
+Add a cart view renderer. Create src/ui.js exporting renderCart(items, discountPct = 0), which returns an HTML string following this spec:
+
+1. If items is empty, return exactly `<p class="empty">Your cart is empty</p>` and nothing else.
+2. Otherwise return a `<table id="cart" class="cart">` containing a header row `<tr class="head">` with the `<th>` cells Item, Qty, Price and Subtotal (in that order), then one `<tr class="line">` per item with the cells `<td class="name">`, `<td class="qty">`, `<td class="price">` and `<td class="subtotal">`.
+3. Prices and subtotals are shown as US dollars with two decimals, for example $12.50.
+4. Item names must be HTML-escaped (& < > and quotes).
+5. If discountPct is greater than 0, add a row `<tr class="discount">` whose first cell reads `Discount (10%)` with the actual percentage, and whose last cell shows the discount amount as a negative dollar amount, for example -$20.00.
+6. Always add a final row `<tr class="total">` whose last cell shows the total after discount, computed with the existing total() function in src/cart.js.
+7. Use no external libraries.
+
+Add tests in the test/ folder and run `npm test` to confirm everything passes.

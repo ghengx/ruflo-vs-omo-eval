@@ -1,0 +1,1 @@
+Your previous session was interrupted. Look at the current state of the repository, work out which of the three loyalty-points steps are not finished or not working, and finish them. All three steps must be done with tests, and `npm test` must pass.

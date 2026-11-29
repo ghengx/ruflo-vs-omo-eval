@@ -1,0 +1,5 @@
+{
+  "SAVE10": { "pct": 10, "expires": "2099-12-31" },
+  "OLD5": { "pct": 5, "expires": "2020-01-01" },
+  "VIP25": { "pct": 25, "expires": "2099-12-31", "minTotal": 100 }
+}

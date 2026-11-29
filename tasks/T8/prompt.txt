@@ -1,0 +1,7 @@
+Add a loyalty points feature. Work through these steps in order, adding tests for each step in the test/ folder and running `npm test` after each one:
+
+1. Create src/loyalty.js exporting pointsFor(items, discountPct = 0), which returns the order total after discount (use total() from src/cart.js) rounded down to a whole number of points, and tier(points), which returns 'bronze' below 100 points, 'silver' from 100 to 499, and 'gold' from 500 up.
+2. In src/invoice.js add and export invoiceTextWithPoints(inv), which returns invoiceText(inv) followed by a newline and a final line `POINTS: N (tier)`, where N is pointsFor(inv.items, inv.discountPct). Do not change what invoiceText itself returns.
+3. In src/server.js add GET /api/points, which takes the same `items` and `discount` query parameters and the same validation (400 for bad items) as /api/total, and responds with {points, tier}.
+
+Finish all three steps.

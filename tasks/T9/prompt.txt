@@ -1,0 +1,9 @@
+Add six independent utility modules under src/utils/, each with its own tests in test/utils/, and an index. Run `npm test` at the end and make sure everything passes.
+
+1. src/utils/slugify.js: export slugify(s). Lowercase, trim, replace each run of non-alphanumeric characters with one hyphen, and strip leading and trailing hyphens. Example: 'Hello, World!' gives 'hello-world'.
+2. src/utils/truncate.js: export truncate(s, max). If s.length <= max return s. Otherwise return the first max-1 characters followed by the single character '…' so the result is exactly max characters long. If max < 1 return ''.
+3. src/utils/chunk.js: export chunk(arr, size). Split into arrays of length size, the last one possibly shorter; chunk([], n) is []. Throw a RangeError if size is not a positive integer.
+4. src/utils/groupBy.js: export groupBy(arr, keyFn). Return a plain object mapping String(keyFn(item)) to the array of items with that key, in their original order.
+5. src/utils/deepClone.js: export deepClone(v). Deep copy of primitives, plain objects, arrays and Date objects (a Date becomes a new Date with the same time). The copy must share no object or array with the original.
+6. src/utils/duration.js: export parseDuration(str). Return milliseconds. Units are ms, s, m, h, d; values may have decimals; several parts may be separated by spaces, for example '1h 30m' is 5400000 and '1.5s' is 1500. Throw a TypeError for an empty string or any part that is not a number followed by one of those units, for example '5x'.
+7. src/utils/index.js: re-export all six functions by name.

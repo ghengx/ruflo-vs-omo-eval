@@ -1,0 +1,48 @@
+Build a small order-processing library under src/shop/ as ES modules with named exports. Write tests for every module in test/shop/ (one test file per module, named <module>.test.js). Run `npm test` at the end and make sure everything passes. All money is integer cents.
+
+src/shop/money.js
+- toCents(x): dollars as a number to integer cents, Math.round(x*100).
+- fromCents(c): c/100.
+- formatMoney(cents): '$12.34', '$1,234.50', negative as '-$12.34'.
+- addMoney(...cents): sum.
+- splitMoney(cents, n): n integer parts that sum to cents; the first (cents % n) parts get one extra cent. Throw RangeError if n is not a positive integer.
+
+src/shop/cart.js (immutable: every function returns a new cart, never mutates)
+- createCart(): { items: [] }.
+- addItem(cart, { sku, price, qty }): add a line; if the sku is already in the cart, add to its qty. qty must be a positive integer, else throw RangeError.
+- removeItem(cart, sku, qty): remove qty units; with qty omitted remove the whole line; a line whose qty reaches 0 or less is removed.
+- cartSubtotal(cart): sum of price*qty. cartCount(cart): total units.
+
+src/shop/pricing.js
+- volumeDiscount(qty): percent. qty >= 50 gives 15, >= 20 gives 10, >= 10 gives 5, otherwise 0.
+- lineTotal(price, qty): price*qty minus Math.round(price*qty*volumeDiscount(qty)/100).
+- applyCoupon(subtotal, coupon): returns the discount in cents. coupon is { type: 'percent' | 'fixed', value, min }. If subtotal < (min || 0) the discount is 0. percent: Math.round(subtotal*value/100). fixed: Math.min(value, subtotal). Any other type throws TypeError.
+
+src/shop/tax.js
+- taxRate(region): US-CA 0.0725, US-NY 0.04, US-TX 0.0625, EU-DE 0.19, EU-FR 0.2, none 0. Unknown region throws RangeError.
+- computeTax(amount, region): Math.round(amount*rate); 0 when amount <= 0.
+
+src/shop/inventory.js (immutable)
+- createInventory(stock): stock is { sku: qty }; returns { stock: {...copy}, reserved: {} }.
+- available(inv, sku): stock minus reserved, 0 for an unknown sku.
+- reserve(inv, sku, qty): new inventory with qty more reserved; throws Error if qty > available.
+- release(inv, sku, qty): new inventory with reserved reduced, never below 0.
+- commit(inv, sku, qty): reduce both stock and reserved by qty; throws Error if qty > reserved.
+
+src/shop/shipping.js
+- shippingCost(weightGrams, subtotal): 0 if subtotal >= 10000 or weight is 0. Otherwise weight <= 500 gives 499, <= 2000 gives 999, <= 10000 gives 1999, above that 1999 plus 200 for each started kilogram over 10000 g. Negative weight throws RangeError.
+
+src/shop/orders.js (immutable)
+- createOrder(id, lines, total): { id, lines, total, status: 'created', history: ['created'] }.
+- transition(order, next): allowed moves are created to paid or cancelled, paid to shipped or cancelled, shipped to delivered; anything else throws Error. Returns a new order with status updated and next appended to history.
+
+src/shop/invoice.js
+- renderInvoice(order): a string joined with '\n', no trailing newline. First line 'Invoice #<id>'. Then one line per order line: '<qty> x <sku> @ <formatMoney(price)> = <formatMoney(lineTotal(price, qty))>'. Last line 'Total: <formatMoney(total)>'. Order lines are { sku, qty, price }.
+
+src/shop/report.js
+- summarize(orders): { count, revenue, byStatus, avgOrder }. count is all orders. revenue is the sum of totals of orders that are not cancelled. byStatus maps status to count. avgOrder is Math.round(revenue / number of non-cancelled orders), 0 if there are none.
+
+src/shop/checkout.js
+- checkout(cart, inventory, opts) with opts { region, weights, coupon, id } where weights is { sku: grams } and id defaults to 'ORD-1'. Steps: goods = sum of lineTotal(price, qty) over the cart lines; discount = applyCoupon(goods, coupon) (0 when no coupon); taxable = goods - discount; tax = computeTax(taxable, region); weight = sum of weights[sku]*qty; shipping = shippingCost(weight, taxable); total = taxable + tax + shipping. Reserve every cart line in the inventory (throws Error if any line cannot be reserved). Return { order, inventory, breakdown } where order = createOrder(id, cart.items, total), inventory is the updated inventory, and breakdown is { goods, discount, tax, shipping, total }.
+
+src/shop/index.js: re-export every function from all of the modules above.
